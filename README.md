@@ -15,14 +15,6 @@ tables, and **additional qualitative and diagnostic visualizations that could
 not fit in the four-page SPL letter**. 
 
 ---
-### Color convention
-
-All method comparisons use one fixed palette: **TV black, CDL blue, SOD green,
-LSOD red, DIP orange**. In Figure 1(a), the learned residual response is the
-LSOD setting (red) and the fixed bilinear reference is the SOD setting (green
-dashed). This palette is shared by the paper and all extra comparison plots.
-
----
 
 ## Installation
 
