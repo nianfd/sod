@@ -7,6 +7,9 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4.1-ee4c2c)](requirements.txt)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
+> **Paper title:** *Cross-Scale Dictionary Parameterization for Unsupervised Image Deblurring*  
+> **Authors:** First A. Author and Second B. Author (author/affiliation placeholders in the manuscript title block must be filled before submission).
+
 This repository contains the complete implementation of the fixed-scale
 scale-operator dictionary (**SOD**) and its learnable extension (**LSOD**), the
 baseline and analysis code, the final reconstruction arrays behind the paper's
@@ -16,6 +19,47 @@ their qualifiers: the stability theorem is conditional and local-rank
 diagnostics are not global recovery guarantees.
 
 ---
+
+## At a glance
+
+| Question | Answer |
+|---|---|
+| What is new? | A cross-scale dictionary in which **all scales share one sparse code**. The coarse atoms are generated from the same base dictionary and can have learned residual scale filters. |
+| Why is it cheap? | The base SOD has **5,000 dictionary parameters**; LSOD adds only **450** residual-filter parameters (50 atoms × 9 filter entries for one coarse scale). |
+| Main benchmark result | LSOD obtains **27.609 dB / 0.865** on the four grayscale images, **27.379 dB / 0.864** in color, and **32.048 dB / 0.926** on Set5 at σ=0.3. |
+| Improvement over reference CDL | **+1.325 dB** grayscale, **+0.906 dB** color, **+1.275 dB** Set5 PSNR. |
+| What explains it? | The shared code couples poorly observed high-frequency components with lower frequencies. A conditional single-atom bound relates extended-band error to low-frequency leakage and noise; learned residual filters have a frequency-selective high-pass tendency. |
+| Is LSOD uniformly better? | **No.** Total variation (TV) is a strong fixed prior and is stronger on Set5; LSOD's advantage over TV is concentrated in the 0.4–0.6 bands on the four reference images. The alternating SOD is also stronger than LSOD on Set5. See [Scope and limitations](#scope-and-limitations). |
+| What is released? | All training/evaluation code, MIT-licensed reference baseline code, data, final arrays, model checkpoints for the flowers diagnostics, and the scripts that generate every figure below. |
+
+<p align="center">
+  <img src="results/figures/architecture.png" width="100%" alt="Architecture of the proposed shared-code cross-scale dictionary">
+</p>
+
+*Schematic created for this repository. A base atom is mapped to fine and coarse
+units; the same code map `z` multiplies both. The coarse operator is bilinear
+sampling followed by a learned 3×3 residual filter and normalization. The
+paper's theorem uses an idealized single-atom model; the implemented operator is
+nonlinear because of normalization.*
+
+---
+
+## Reviewer quick tour
+
+If you have five minutes, look at these four items:
+
+1. **[Architecture and parameterization](#method-in-one-page)** — shared code,
+   cross-scale effective atoms, and learnable normalization.
+2. **[Grayscale qualitative results on all four images](results/figures/qualitative_gray_all4.png)** —
+   original, TV, DIP, wavelets, CDL, aSeqDIP, SOD, and LSOD under the same blur
+   and initialization protocol.
+3. **[Restored Figure 1: scale-operator summary + frequency-band comparison](results/figures/scale_operator_and_band_summary.png)** — panels (a)–(d) show the original filter response, blur robustness, parameter count and accuracy–time trade-off; new panels (e)–(g) add TV, CDL, SOD and LSOD on all nine grayscale images and four color images. LSOD lowers the 0.4–0.6 band error relative to TV on the four reference images, while TV is stronger on Set5 and outside those bands.
+4. **[Local Jacobian spectra](results/figures/jacobian_spectra.png)** — the
+   effective rank above 10⁻³ is 426 (single-scale), 584 (SOD), and 829 (LSOD) at
+   the learned point. This is a local count, not a global identifiability claim.
+
+The four-page letter omits some figures for length. The repository restores the
+separate color comparison and provides further diagnostics with the same protocol.
 
 ### Color convention
 
@@ -127,6 +171,91 @@ See [`data/README.md`](data/README.md) for image sources and citations.
 
 ---
 
+## Method in one page
+
+### Parameterization
+
+The base dictionary contains `K=50` atoms at the fine scale. For scale `s`:
+
+\[
+d_{s,k}=\mathcal U_{s,k}(d_{0,k}),\qquad
+x=\sum_{s=0}^{S} C_s\!\left(\sum_{k=1}^{K} z_k*d_{s,k}\right),
+\]
+
+where the **same code map** `z` is shared by every scale. With consistent
+embedding/boundary alignment this can be written as an ordinary convolution
+dictionary with effective atoms
+
+\[
+\tilde d_k=\sum_s P_s d_{s,k},\qquad
+x=\sum_{k=1}^{K} z_k*\tilde d_k .
+\]
+
+The difference from CDL is that the effective atoms are constrained to a
+cross-scale family generated from one base dictionary. Sharing the code makes
+the relation a structured prior; it does not add a free atom for every code.
+
+### Normalization and learnable scale operators
+
+\[
+\mathcal U_{s,k}(d)=\frac{\mathcal G_{s,k}(d)}
+{\max(\|\mathcal G_{s,k}(d)\|_2,10^{-8})}.
+\]
+
+The base atoms are normalized after each dictionary update. In the analysis the
+clamp is assumed inactive and atoms are nonzero. For `s=0` the operator is the
+identity. For `s=1`:
+
+\[
+\mathcal G_{1,k}(d)=\mathcal B_1(d)+\mathcal R_{1,k}(\mathcal B_1(d)),
+\qquad
+\mathcal R_{1,k}(u)=u*f_{1,k},
+\]
+
+where `B₁` is bilinear upsampling and `f₁,ₖ` is a learned 3×3 kernel
+initialized to zero. SOD uses fixed bilinear operators (`f=0`); LSOD learns the
+residual filters. The additional parameter count is `50×9=450`, beside the
+`50×10×10=5,000` base parameters. The `q=||G||` denominator is included in the
+model and in the Jacobian derivative; the absolute residual-filter gain is not
+identifiable because of this normalization, which is why filter shapes are
+reported using unit-norm full filters.
+
+The optimization is
+
+\[
+\min_{D_0,\{f_{s,k}\},z}\;
+\frac12\|A x(D_0,\{f_{s,k}\},z)-y\|_2^2+\lambda\|z\|_1
+\quad\text{s.t.}\quad\|d_{s,k}\|_2=1 .
+\]
+
+SOD alternates base-dictionary updates with the FISTA sparse-code solve. LSOD
+starts from the fixed bilinear dictionary and trains the base dictionary and
+residual filters jointly with Adam (500 outer iterations, learning rate 0.01).
+FISTA's step size is `1/L`, where `L` is an FFT-based Lipschitz bound computed
+from the blur and the **effective dictionary** spectra (including cross-scale
+terms). The implementation is in
+[`dl_inv_prob/scale_tied_dl.py`](dl_inv_prob/scale_tied_dl.py).
+
+### What the theorem does and does not say
+
+Theorem 1 is a **conditional stability bound** for one finite-support base atom
+under an idealized single-atom model with a fixed code map and a known normalized
+scale response. If the passband response has lower bounds `m>0` and `β>0`, the
+extended-band error is bounded by low-frequency leakage plus noise. The
+leakage statistics of the learned dictionaries support the interpretation but do
+**not** verify `m` and `β`; the implementation is nonlinear and multi-atom. The
+frequency-domain analysis is continuous-frequency idealization, with the
+discrete Nyquist condition stated in the letter. The theorem is not a global
+recovery guarantee.
+
+The local Jacobian is evaluated with fixed codes and residual filters at the
+learned dictionary. It includes the normalization derivative and is restricted
+to the product of 99-dimensional unit-sphere tangent spaces (hence 4,950
+columns for 50 atoms). Effective rank counts singular values above a relative
+threshold; it does not prove recoverability, and the minimum singular value is
+zero for the reported models.
+
+---
 
 ## Reproducing the paper's results
 
@@ -465,6 +594,69 @@ rounding); `main_results.csv` is the paper's Table I transposed to tidy CSV.
 
 ---
 
+## Scope and limitations
+
+The following are deliberate limits, not caveats to be hidden:
+
+- **The theorem is conditional and idealized.** It uses one fixed code map,
+  a single finite-support atom, an idealized upsampling model, and known
+  normalized response bounds. The measured leakage supports but does not verify
+  `m` and `β`. The implemented multi-atom model is nonlinear. This is not a
+  global recovery theorem.
+- **Jacobian rank is local and relative.** It counts singular values above a
+  relative threshold at one learned flowers solution. It does not show that
+  those directions are recoverable in absolute terms; the smallest singular
+  value is zero and no full-rank claim is made.
+- **TV is a strong fixed prior; LSOD is complementary, not universally better.**
+  TV is stronger on Set5 and, on the reference images, outside the 0.4–0.6 bands.
+  LSOD's overall mean edge over TV is only 0.28 dB grayscale and 0.04 dB color;
+  its clearer benefit is the reduced favorable intermediate-frequency band error on the four reference
+  images. The alternating-SOD baseline remains stronger than LSOD on Set5.
+  The matched-Adam control and the alternating-SOD baseline answer different
+  questions, and both are reported.
+- **The texture-energy hypothesis was not confirmed.** The exploratory patch
+  analysis had inconsistent within-image rank correlations (−0.69 to 0.37); no
+  texture-adaptive claim is made.
+- **Color SSIM is luminance SSIM; color PSNR is RGB.** This follows the paper.
+- **The four-page SPL letter still omits the separate color qualitative grid,
+  some parameter/runtime panels and several diagnostics.** The revised Figure 1,
+  however, now includes the TV/CDL/SOD/LSOD band comparison on all images. The
+  additional material is restored here without changing the protocol or adding
+  new training experiments.
+- **The manuscript's author/affiliation, received-date, funding and running
+  header fields are submission-time metadata.** The PDF/source in `paper/` use
+  placeholders for author/affiliation and the header; update them before
+  submission or public release. The repository `CITATION.cff` likewise has
+  placeholder author names and URL.
+
+---
+
+## Citation
+
+If you use this code or the additional visual analyses, please cite the
+manuscript and the reference `dl_inv_prob` paper:
+
+```bibtex
+@article{yourkey2026crossscale,
+  author  = {Author, First A. and Author, Second B.},
+  title   = {Cross-Scale Dictionary Parameterization for Unsupervised Image Deblurring},
+  journal = {IEEE Signal Processing Letters},
+  year    = {2026}
+}
+
+@article{malezieux2026,
+  author  = {Mal{\'e}zieux, B. and Michel, F. and Moreau, T. and Kowalski, M.},
+  title   = {Where prior learning can and can't work in unsupervised inverse problems},
+  journal = {IEEE Transactions on Signal Processing},
+  volume  = {74},
+  pages   = {1805--1817},
+  year    = {2026}
+}
+```
+
+The manuscript's bibliography is in [`paper/references.bib`](paper/references.bib);
+the author/URL fields in `CITATION.cff` should be replaced before the public
+GitHub tag.
 
 ## License
 
