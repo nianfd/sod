@@ -32,9 +32,6 @@ CPU-only users can run the evaluation and figure scripts; training requires a
 CUDA GPU.
 
 ```bash
-git clone <your-repository-url> cross-scale-dictionary-deblurring
-cd cross-scale-dictionary-deblurring
-
 # Install the CUDA wheel matching your system first (example: CUDA 11.8).
 pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu118
 pip install -r requirements.txt
