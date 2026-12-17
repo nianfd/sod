@@ -1,0 +1,10 @@
+dataset,method,psnr
+flowers,SOD-Adam,28.317
+flowers,LSOD,29.824
+flowers,SOD-line-search,29.372
+other3_mean,SOD-Adam,25.667
+other3_mean,LSOD,26.87
+other3_mean,SOD-line-search,26.459
+set5,SOD-Adam,30.605
+set5,LSOD,32.048
+set5,SOD-line-search,32.448

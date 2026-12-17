@@ -1,0 +1,6 @@
+method,psnr,ssim
+Single-scale 10x10,28.757,0.892
+Independent multi-scale,29.176,0.904
+SOD,29.372,0.906
+"SOD, Adam 500",28.317,0.878
+LSOD,29.824,0.92

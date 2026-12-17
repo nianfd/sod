@@ -1,0 +1,14 @@
+# Tested environment on one NVIDIA RTX 4090, CUDA 11.8, Python 3.11.7.
+# Install the matching PyTorch CUDA wheels first if your CUDA setup differs:
+#   pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu118
+torch==2.4.1
+torchvision==0.19.1
+numpy==1.26.4
+scipy==1.17.1
+Pillow==10.2.0
+scikit-learn==1.2.2
+PyWavelets==1.5.0
+matplotlib==3.8.0
+pandas==2.1.4
+tqdm
+joblib

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, data, or the released diagnostics, please cite the following manuscript."
+type: software
+title: "Cross-Scale Dictionary Parameterization for Unsupervised Image Deblurring"
+abstract: "Reference implementation, experiment scripts, final reconstruction arrays, and additional visual analyses for a cross-scale shared-code convolutional dictionary model for single-image unsupervised image deblurring."
+authors:
+  - family-names: Author
+    given-names: First A.
+  - family-names: Author
+    given-names: Second B.
+version: "1.0.0"
+date-released: "2026-12-16"
+license: MIT
+identifiers:
+  - type: url
+    value: "https://github.com/PUT-REPOSITORY-URL-HERE"
+preferred-citation:
+  type: article
+  title: "Cross-Scale Dictionary Parameterization for Unsupervised Image Deblurring"
+  authors:
+    - family-names: Author
+      given-names: First A.
+    - family-names: Author
+      given-names: Second B.
+  journal: "IEEE Signal Processing Letters"
+  year: 2026
+  note: "Manuscript"
