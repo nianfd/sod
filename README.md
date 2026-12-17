@@ -7,9 +7,6 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4.1-ee4c2c)](requirements.txt)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-> **Paper title:** *Cross-Scale Dictionary Parameterization for Unsupervised Image Deblurring*  
-> **Authors:** First A. Author and Second B. Author (author/affiliation placeholders in the manuscript title block must be filled before submission).
-
 This repository contains the complete implementation of the fixed-scale
 scale-operator dictionary (**SOD**) and its learnable extension (**LSOD**), the
 baseline and analysis code, the final reconstruction arrays behind the paper's
