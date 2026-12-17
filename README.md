@@ -24,57 +24,6 @@ dashed). This palette is shared by the paper and all extra comparison plots.
 
 ---
 
-## Repository map
-
-```text
-.
-├── README.md
-├── requirements.txt
-├── LICENSE
-├── CITATION.cff
-├── THIRD_PARTY_NOTICES.md
-├── dl_inv_prob/               # reference MIT package + our scale_tied_dl.py
-│   ├── scale_tied_dl.py       # SOD / LSOD implementation (main code)
-│   └── ...
-├── utils/                     # reference TV and wavelet solvers
-├── scripts/
-│   ├── train_sod_lsod.py             # train SOD / LSOD, grayscale
-│   ├── train_cdl.py                  # reference CDL baseline
-│   ├── train_tv_dip_wavelets.py      # TV, DIP and wavelet baselines
-│   ├── train_sod_lsod_color.py       # per-channel color SOD / LSOD
-│   ├── train_cdl_color.py            # per-channel tuned CDL
-│   ├── run_aseqdip.py                # controlled aSeqDIP baseline (external official U-Net)
-│   ├── evaluate_results.py           # recompute PSNR/SSIM from released arrays
-│   ├── export_tables.py              # write the paper tables as CSV
-│   ├── compute_lowfreq_leakage.py    # per-atom low-frequency leakage
-│   ├── compute_band_errors.py        # TV/CDL/SOD/LSOD band errors, all images
-│   ├── compute_codes.py              # recompute codes for the flowers checkpoints
-│   ├── compute_jacobian_svd.py       # local tangent-space Jacobian spectra
-│   ├── validate_jacobian.py          # finite-difference column check
-│   ├── make_extra_figures.py         # qualitative grids and diagnostic figures
-│   ├── make_band_error_figure.py     # standalone four-panel band summary
-│   ├── make_band_panels.py           # band panels (e)-(g) + combined paper Figure 1
-│   ├── make_summary_parameters_time.py # original four-panel scale-operator summary
-│   ├── analyze_texture_energy.py     # exploratory texture diagnostic
-│   ├── make_texture_figure.py        # texture diagnostic figure
-│   ├── make_architecture.py          # schematic
-│   ├── analyze_filters.py            # frequency response / filter spectrum
-│   └── plot_summary.py               # blur-sweep summary plots
-├── data/
-│   ├── gray/                  # four natural reference images (RGB originals)
-│   ├── set5/                  # five Set5 images
-│   └── README.md
-├── results/
-│   ├── arrays/                # final reconstruction arrays (.npy)
-│   ├── checkpoints/           # flowers models/codes + leakage base dictionaries
-│   ├── tables/                # main, ablation, controls, bands, ranks
-│   ├── figures/               # paper summary + all extra figures
-│   └── README.md
-└── third_party/Aseq_DIP/README.md   # external baseline instructions (not vendored)
-```
-
----
-
 ## Installation
 
 The released numbers were produced with **Python 3.11.7, PyTorch 2.4.1,
